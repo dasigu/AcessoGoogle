@@ -1,58 +1,57 @@
+
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Login com Google</title>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"></script>
+  <meta charset="UTF-8">
+  <title>Login com Google - Firebase + Apps Script</title>
+  <script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.5.2/firebase-auth-compat.js"></script>
 </head>
 <body>
-  <h2>Entrar com o Google</h2>
-  <button onclick="loginComGoogle()">Login com Google</button>
-  <div id="resultado"></div>
+  <h2>Login com Google</h2>
+  <button onclick="login()">Entrar com o Google</button>
+  <p id="user-info"></p>
 
   <script>
-    // 🔐 Configuração Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyD2GU2oiucezSUbVdko9uP5l9hLHqJsbfI",
-  authDomain: "tentativa-2-oauth.firebaseapp.com",
-  projectId: "tentativa-2-oauth",
-  storageBucket: "tentativa-2-oauth.firebasestorage.app",
-  messagingSenderId: "687293942119",
-  appId: "1:687293942119:web:3b7d6c1f464a3e1ba447c2",
-  measurementId: "G-XC1FFSWNDB"
+      authDomain: "tentativa-2-oauth.firebaseapp.com",
+      projectId: "tentativa-2-oauth",
+      storageBucket: "tentativa-2-oauth.appspot.com",
+      messagingSenderId: "687293942119",
+      appId: "1:687293942119:web:3b7d6c1f464a3e1ba447c2",
+      measurementId: "G-XC1FFSWNDB"
     };
 
     firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
 
-    function loginComGoogle() {
+    function login() {
       const provider = new firebase.auth.GoogleAuthProvider();
-
-      auth.signInWithPopup(provider)
-        .then((result) => {
+      firebase.auth().signInWithPopup(provider)
+        .then(result => {
           const user = result.user;
-          document.getElementById("resultado").innerText = "🔐 Verificando e-mail autorizado...";
+          document.getElementById("user-info").innerText = `🔐 Verificando e-mail autorizado...`;
 
-          // Substitua abaixo pelo seu URL do Apps Script (doPost)
-          const url = "https://script.google.com/macros/s/AKfycbw9I4lsm04msh0JlZ0Nh4bajBsVD7e7XUeAF-q5dJTvD2BmHyywYCtEvlalx18Rz32_EA/exec";
+          // Atualizado com a nova chave do Web App do Apps Script
+          const url = "https://script.google.com/macros/s/AKfycbwFSz0inn9erdBITAGWehCoTloEAEaAqcoFzJZkx0eQrL75cUzKeowR05Mq9C9B_2bT7A/exec";
 
           fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: "email=" + encodeURIComponent(user.email)
           })
-            .then(response => response.json())
-            .then(data => {
-              if (data.autorizado) {
-                document.getElementById("resultado").innerHTML = `👋 Olá, <b>${data.nome}</b>`;
-              } else {
-                document.getElementById("resultado").innerText = data.mensagem;
-              }
-            });
+          .then(response => response.json())
+          .then(data => {
+            if (data.autorizado) {
+              document.getElementById("user-info").innerHTML = `👋 Olá, <b>${data.nome}</b>`;
+            } else {
+              document.getElementById("user-info").innerText = data.mensagem;
+            }
+          });
         })
-        .catch((error) => {
-          console.error("Erro no login:", error);
-          document.getElementById("resultado").innerText = "Erro ao fazer login.";
+        .catch(error => {
+          console.error("Erro ao fazer login:", error);
+          document.getElementById("user-info").innerText = "Erro ao fazer login.";
         });
     }
   </script>
